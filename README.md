@@ -29,8 +29,8 @@ media/
 
 | URL | Beschreibung |
 |-----|-------------|
-| `http://IP:8080` | Fullscreen Player |
-| `http://IP:8080/api/status` | Status-API (JSON) |
+| `http://IP` | Fullscreen Player |
+| `http://IP/api/status` | Status-API (JSON) |
 
 ## Service-Befehle
 

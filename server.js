@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const app = express();
-const PORT = process.env.PORT || 8080;
+const PORT = process.env.PORT || 80;
 
 // Statische Dateien
 app.use(express.static(__dirname));
@@ -19,13 +19,13 @@ const TIME_SLOTS = [
 // Aktuellen Zeitslot ermitteln
 function getCurrentTimeSlot() {
     const hour = new Date().getHours();
-    
+
     for (const slot of TIME_SLOTS) {
         if (hour >= slot.start && hour < slot.end) {
             return slot.folder;
         }
     }
-    
+
     // Fallback: Außerhalb der definierten Zeiten (22-06 Uhr) -> 06-12 Ordner
     return '06-12';
 }
@@ -34,19 +34,19 @@ function getCurrentTimeSlot() {
 function getVideosForCurrentSlot() {
     const currentSlot = getCurrentTimeSlot();
     const mediaPath = path.join(__dirname, 'media', currentSlot);
-    
+
     if (!fs.existsSync(mediaPath)) {
         console.log(`Ordner nicht gefunden: ${mediaPath}`);
         return { slot: currentSlot, videos: [] };
     }
-    
+
     const files = fs.readdirSync(mediaPath);
     const videoExtensions = ['.mp4', '.webm', '.mov', '.avi', '.mkv'];
-    
+
     const videos = files
         .filter(file => videoExtensions.includes(path.extname(file).toLowerCase()))
         .map(file => `/media/${currentSlot}/${file}`);
-    
+
     console.log(`Zeitslot ${currentSlot}: ${videos.length} Videos gefunden`);
     return { slot: currentSlot, videos };
 }
@@ -62,13 +62,13 @@ app.get('/api/status', (req, res) => {
     const status = TIME_SLOTS.map(slot => {
         const mediaPath = path.join(__dirname, 'media', slot.folder);
         let videoCount = 0;
-        
+
         if (fs.existsSync(mediaPath)) {
             const files = fs.readdirSync(mediaPath);
             const videoExtensions = ['.mp4', '.webm', '.mov', '.avi', '.mkv'];
             videoCount = files.filter(f => videoExtensions.includes(path.extname(f).toLowerCase())).length;
         }
-        
+
         return {
             folder: slot.folder,
             timeRange: `${slot.start}:00 - ${slot.end}:00`,
@@ -76,7 +76,7 @@ app.get('/api/status', (req, res) => {
             isActive: slot.folder === getCurrentTimeSlot()
         };
     });
-    
+
     res.json({
         currentTime: new Date().toLocaleTimeString('de-DE'),
         currentSlot: getCurrentTimeSlot(),

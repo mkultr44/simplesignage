@@ -12,7 +12,7 @@ if (-not $isAdmin) {
 }
 
 $ServiceName = "SignagePlayer"
-$Port = 8080
+$Port = 80
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 # Farben

@@ -29,7 +29,7 @@ if (-not $isAdmin) {
 $ServiceName = "SignagePlayer"
 $ServiceDisplayName = "Signage Video Player"
 $ServiceDescription = "Spielt Videos zeitgesteuert auf Signage-Displays ab"
-$Port = 8080
+$Port = 80
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ServerPath = Join-Path $ScriptDir "server.js"
