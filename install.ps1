@@ -1,11 +1,30 @@
 # Signage Player - Installation Script
-# Führe als Administrator aus: powershell -ExecutionPolicy Bypass -File install.ps1
+# Startet automatisch mit Admin-Rechten
 
 param(
     [switch]$Uninstall,
     [switch]$Start,
     [switch]$Stop
 )
+
+# === ADMIN-RECHTE ANFORDERN ===
+$isAdmin = ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+
+if (-not $isAdmin) {
+    Write-Host "Fordere Administrator-Rechte an..." -ForegroundColor Yellow
+    
+    # Alle Parameter für Neustart sammeln
+    $arguments = @()
+    if ($Uninstall) { $arguments += "-Uninstall" }
+    if ($Start) { $arguments += "-Start" }
+    if ($Stop) { $arguments += "-Stop" }
+    
+    $scriptPath = $MyInvocation.MyCommand.Path
+    $argString = if ($arguments.Count -gt 0) { $arguments -join " " } else { "" }
+    
+    Start-Process powershell.exe -Verb RunAs -ArgumentList "-ExecutionPolicy Bypass -File `"$scriptPath`" $argString"
+    exit
+}
 
 $ServiceName = "SignagePlayer"
 $ServiceDisplayName = "Signage Video Player"
@@ -41,8 +60,8 @@ function Stop-SignageService {
     # Node-Prozesse auf dem Port beenden
     $processes = Get-NetTCPConnection -LocalPort $Port -ErrorAction SilentlyContinue | 
     Select-Object -ExpandProperty OwningProcess -Unique
-    foreach ($pid in $processes) {
-        Stop-Process -Id $pid -Force -ErrorAction SilentlyContinue
+    foreach ($procId in $processes) {
+        Stop-Process -Id $procId -Force -ErrorAction SilentlyContinue
     }
 }
 
